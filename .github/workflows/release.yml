@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  # 手動実行も可能にする
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: ${{ matrix.label }}
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS (Apple Silicon)
+            platform: macos-14
+            args: "--target aarch64-apple-darwin"
+            rust-target: aarch64-apple-darwin
+          - label: macOS (Intel)
+            platform: macos-13
+            args: "--target x86_64-apple-darwin"
+            rust-target: x86_64-apple-darwin
+          - label: Windows (x64)
+            platform: windows-latest
+            args: ""
+            rust-target: ""
+          - label: Linux (x64)
+            platform: ubuntu-22.04
+            args: ""
+            rust-target: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            build-essential \
+            libssl-dev \
+            libxdo-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          key: ${{ matrix.platform }}-${{ matrix.rust-target }}
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Wakerun ${{ github.ref_name }}"
+          releaseBody: |
+            ## Wakerun ${{ github.ref_name }}
+
+            自動ビルドされたリリースです。お使いのプラットフォームに合わせてダウンロードしてください。
+
+            ### ダウンロード
+
+            - **macOS (Apple Silicon / M1 以降)**: `Wakerun_*_aarch64.dmg`
+            - **macOS (Intel)**: `Wakerun_*_x64.dmg`
+            - **Windows**: `Wakerun_*_x64_en-US.msi`
+            - **Linux (AppImage)**: `wakerun_*_amd64.AppImage`
+            - **Linux (deb)**: `wakerun_*_amd64.deb`
+
+            ### 注意事項
+
+            - Wakerun は完全ローカル動作します。クラウドへのデータ送信は一切ありません。
+            - macOS の初回起動時に「開発元を確認できない」警告が出る場合は、システム設定 → プライバシーとセキュリティ から「このまま開く」を選んでください。
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

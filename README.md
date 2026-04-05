@@ -75,7 +75,7 @@
 ## 技術スタック
 
 | レイヤ | 使用技術 |
-|---|---|
+| --- | --- |
 | シェル | Tauri v2 (Rust + WebView) |
 | フロント | React 18 + TypeScript + Vite 5 |
 | スタイル | Tailwind CSS v3 + CSS 変数 |
@@ -137,9 +137,49 @@ npx @tauri-apps/cli icon app-icon.svg
 
 ---
 
+## CI / リリース
+
+### CI (継続的インテグレーション)
+
+`main` ブランチへの push と Pull Request で自動的に以下が実行されます (`.github/workflows/ci.yml`):
+
+- **Frontend**: `npm run typecheck` + `npm run build` + 絵文字混入チェック
+- **Rust**: `cargo check --locked` (Tauri 側)
+
+### リリース (自動ビルド + GitHub Release)
+
+バージョンタグを push すると、macOS (Apple Silicon + Intel) / Windows / Linux のバイナリを自動ビルドし、**GitHub の Draft Release に成果物をアップロード**します (`.github/workflows/release.yml`):
+
+```bash
+# 1. src-tauri/tauri.conf.json の version を更新
+# 2. git でコミット
+git add src-tauri/tauri.conf.json
+git commit -m "Release v0.2.0"
+
+# 3. タグを打って push
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+GitHub Actions が完走すると、リリース一覧に Draft として以下の成果物が並びます:
+
+- `Wakerun_0.2.0_aarch64.dmg` (macOS Apple Silicon)
+- `Wakerun_0.2.0_x64.dmg` (macOS Intel)
+- `Wakerun_0.2.0_x64_en-US.msi` (Windows)
+- `wakerun_0.2.0_amd64.AppImage` (Linux AppImage)
+- `wakerun_0.2.0_amd64.deb` (Linux deb)
+
+内容を確認してから手動で Publish してください。
+
+### 手動リリース実行
+
+タグを打たずに手動でリリースビルドを回したい場合、GitHub の Actions タブから `Release` ワークフローを選び「Run workflow」をクリックできます。
+
+---
+
 ## プロジェクト構成
 
-```
+```bash
 wakerun/
 ├── src-tauri/                 # Tauri (Rust) バックエンド
 │   ├── src/lib.rs             # プラグイン登録 + migrations 定義
@@ -219,12 +259,6 @@ rm -rf node_modules/.vite
 ### Tauri WebView で外部リンクが開かない
 
 これは仕様です。Wakerun 内では `openExternal()` ヘルパーを経由して `@tauri-apps/plugin-opener` でリンクを開いています。
-
----
-
-## ドキュメント
-
-プロジェクトの詳細な仕様・設計方針は [`wakerun-claude-code-instructions.md`](./wakerun-claude-code-instructions.md) を参照してください。データベーススキーマ、全画面の仕様、実装上の重要ルール等が記載されています。
 
 ---
 

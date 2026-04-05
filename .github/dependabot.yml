@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # フロントエンドの npm 依存
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "npm"
+    groups:
+      # パッチ・マイナー更新はまとめる
+      minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions 自体の更新
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  # Rust 依存は Cargo.lock のピン留めで rustc 1.86 互換を保っているため、
+  # 自動更新は無効化。必要に応じて手動で cargo update する。
