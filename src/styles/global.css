@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* freee風 カラーパレット */
+  --color-primary: #2b64c5;
+  --color-primary-hover: #1e4fa8;
+  --color-primary-soft: #e8f0fb;
+  --color-primary-fg: #ffffff;
+
+  --color-positive: #00a66b;
+  --color-positive-soft: #e6f7f0;
+
+  --color-negative: #e54848;
+  --color-negative-soft: #fdecec;
+
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-border: #e4e8ee;
+
+  --color-text: #1f2933;
+  --color-text-muted: #6b7280;
+
+  --color-sidebar-bg: #ffffff;
+  --color-sidebar-active: #e8f0fb;
+  --color-sidebar-hover: #f5f7fa;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  aside,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+  main {
+    overflow: visible !important;
+  }
+}

@@ -1,0 +1,29 @@
+[package]
+name = "wakerun"
+version = "0.1.0"
+description = "ワケルン - フリーランス向けローカル会計ソフト"
+authors = ["Wakerun Contributors"]
+edition = "2021"
+
+[lib]
+name = "wakerun_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.1", features = [] }
+tauri-plugin-sql = { version = "2.2", features = ["sqlite"] }
+tauri-plugin-http = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
